@@ -1,0 +1,132 @@
+<script type="text/javascript">
+    RED.nodes.registerType("draeger-file-logger", {
+        category: "storage",
+        color: "#d8bfd8",
+        defaults: {
+            name: { value: "" },
+            pathSource: { value: "fixed", required: true },
+            filePath: { value: "/data/logs/application.log" },
+            timestampFormat: { value: "german-ms", required: true },
+            timezone: { value: "Europe/Berlin", required: true },
+            customTimezone: { value: "" },
+            createDirectory: { value: true },
+            dailyLog: { value: true }
+        },
+        inputs: 1,
+        outputs: 1,
+        icon: "font-awesome/fa-file-text-o",
+        label: function () {
+            return this.name || "Datei-Logger";
+        },
+        paletteLabel: "Datei-Logger",
+        oneditprepare: function () {
+            function updatePathFields() {
+                const source = $("#node-input-pathSource").val();
+                $(".logger-fixed-path-row").toggle(source === "fixed");
+                $(".logger-msg-path-hint").toggle(source === "msg");
+            }
+
+            function updateTimezoneFields() {
+                const timezone = $("#node-input-timezone").val();
+                $(".logger-custom-timezone-row").toggle(timezone === "CUSTOM");
+            }
+
+            $("#node-input-pathSource").on("change", updatePathFields);
+            $("#node-input-timezone").on("change", updateTimezoneFields);
+
+            updatePathFields();
+            updateTimezoneFields();
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="draeger-file-logger">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="Datei-Logger">
+    </div>
+
+    <div class="form-row">
+        <label for="node-input-timestampFormat"><i class="fa fa-clock-o"></i> Zeitformat</label>
+        <select id="node-input-timestampFormat">
+            <option value="german-ms">TT.MM.JJJJ HH:mm:ss.SSS</option>
+            <option value="german">TT.MM.JJJJ HH:mm:ss</option>
+            <option value="iso-local">JJJJ-MM-TTTHH:mm:ss.SSS</option>
+            <option value="unix-ms">Unix-Zeit in Millisekunden</option>
+        </select>
+    </div>
+
+    <div class="form-row">
+        <label for="node-input-timezone"><i class="fa fa-globe"></i> Zeitzone</label>
+        <select id="node-input-timezone">
+            <option value="SYSTEM">Systemzeitzone</option>
+            <option value="Europe/Berlin">Europe/Berlin</option>
+            <option value="UTC">UTC</option>
+            <option value="Europe/London">Europe/London</option>
+            <option value="America/New_York">America/New_York</option>
+            <option value="America/Los_Angeles">America/Los_Angeles</option>
+            <option value="Asia/Tokyo">Asia/Tokyo</option>
+            <option value="CUSTOM">Benutzerdefiniert</option>
+        </select>
+    </div>
+
+    <div class="form-row logger-custom-timezone-row">
+        <label for="node-input-customTimezone"><i class="fa fa-pencil"></i> Eigene Zone</label>
+        <input type="text" id="node-input-customTimezone" placeholder="z. B. Europe/Paris">
+    </div>
+
+    <div class="form-row">
+        <label for="node-input-pathSource"><i class="fa fa-folder-open"></i> Dateipfad</label>
+        <select id="node-input-pathSource">
+            <option value="fixed">Fester Pfad</option>
+            <option value="msg">Aus msg.filename</option>
+        </select>
+    </div>
+
+    <div class="form-row logger-fixed-path-row">
+        <label for="node-input-filePath"><i class="fa fa-file-text-o"></i> Pfad</label>
+        <input type="text" id="node-input-filePath" placeholder="/data/logs/application.log">
+    </div>
+
+    <div class="form-row logger-msg-path-hint">
+        <label></label>
+        <span>Der vollständige Dateipfad wird aus <code>msg.filename</code> gelesen.</span>
+    </div>
+
+    <div class="form-row">
+        <label for="node-input-createDirectory"><i class="fa fa-folder"></i> Verzeichnis</label>
+        <input type="checkbox" id="node-input-createDirectory" style="display:inline-block; width:auto; vertical-align:top;">
+        <span style="margin-left:6px;">Fehlende Verzeichnisse automatisch anlegen</span>
+    </div>
+
+    <div class="form-row">
+        <label for="node-input-dailyLog"><i class="fa fa-calendar"></i> Tagesdatei</label>
+        <input type="checkbox" id="node-input-dailyLog" style="display:inline-block; width:auto; vertical-align:top;">
+        <span style="margin-left:6px;">Datum automatisch an den Dateinamen anhängen</span>
+    </div>
+</script>
+
+<script type="text/html" data-help-name="draeger-file-logger">
+    <p>Schreibt strukturierte Logmeldungen in eine Datei und kann täglich getrennte Logdateien erzeugen.</p>
+
+    <h3>Eingabe</h3>
+    <p>Die Node erwartet in <code>msg.payload</code> ein Objekt:</p>
+    <pre>{
+  "message": "Die Verbindung wurde hergestellt.",
+  "level": "INFO"
+}</pre>
+
+    <p>Erlaubte Log-Level sind <code>INFO</code>, <code>WARN</code> und <code>ERROR</code>.</p>
+
+    <h3>Dateipfad</h3>
+    <p>Der Dateipfad kann fest in der Node konfiguriert oder über <code>msg.filename</code> übergeben werden.</p>
+
+    <h3>Tägliche Logdatei</h3>
+    <p>Bei aktivierter Tagesdatei wird das Datum vor der Dateiendung ergänzt. Aus <code>application.log</code> wird beispielsweise <code>application-2026-06-18.log</code>.</p>
+
+    <h3>Ausgabe</h3>
+    <ul>
+        <li><code>msg.logLine</code> – vollständige Logzeile</li>
+        <li><code>msg.logFile</code> – tatsächlich verwendeter Dateipfad</li>
+    </ul>
+</script>
