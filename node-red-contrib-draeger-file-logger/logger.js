@@ -14,6 +14,7 @@ module.exports = function (RED) {
         node.customTimezone = config.customTimezone || "";
         node.createDirectory = config.createDirectory !== false;
         node.dailyLog = config.dailyLog === true;
+        node.debugOutput = config.debugOutput === true;
         node.writeQueue = Promise.resolve();
 
         node.on("input", function (msg, send, done) {
@@ -65,6 +66,19 @@ module.exports = function (RED) {
                         text: path.basename(targetFile)
                     });
 
+                    const loggerDebug = resolveLoggerDebug(
+                        msg.loggerDebug,
+                        node.debugOutput
+                    );
+
+                    if (loggerDebug) {
+                        node.warn({
+                            loggerDebug: true,
+                            logLine: line,
+                            logFile: targetFile
+                        });
+                    }
+
                     send(msg);
                     done();
                 })
@@ -74,6 +88,14 @@ module.exports = function (RED) {
                     done(err);
                 });
         });
+    }
+
+    function resolveLoggerDebug(messageSetting, nodeSetting) {
+        if (typeof messageSetting === "boolean") {
+            return messageSetting;
+        }
+
+        return nodeSetting === true;
     }
 
     function readLogData(msg) {

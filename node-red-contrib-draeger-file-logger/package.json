@@ -1,11 +1,19 @@
 {
   "name": "node-red-contrib-draeger-file-logger",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Eine einfache Node-RED Logger-Node mit Zeitformat, Zeitzone und täglicher Logdatei.",
-  "keywords": ["node-red", "logger", "logging", "file", "log rotation"],
+  "keywords": [
+    "node-red",
+    "logger",
+    "logging",
+    "file",
+    "log rotation"
+  ],
   "license": "MIT",
   "main": "logger.js",
-  "engines": {"node": ">=18"},
+  "engines": {
+    "node": ">=18"
+  },
   "node-red": {
     "nodes": {
       "draeger-file-logger": "logger.js"

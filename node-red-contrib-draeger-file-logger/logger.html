@@ -10,7 +10,8 @@
             timezone: { value: "Europe/Berlin", required: true },
             customTimezone: { value: "" },
             createDirectory: { value: true },
-            dailyLog: { value: true }
+            dailyLog: { value: true },
+            debugOutput: { value: false }
         },
         inputs: 1,
         outputs: 1,
@@ -104,6 +105,12 @@
         <input type="checkbox" id="node-input-dailyLog" style="display:inline-block; width:auto; vertical-align:top;">
         <span style="margin-left:6px;">Datum automatisch an den Dateinamen anhängen</span>
     </div>
+
+    <div class="form-row">
+        <label for="node-input-debugOutput"><i class="fa fa-bug"></i> Debug</label>
+        <input type="checkbox" id="node-input-debugOutput" style="display:inline-block; width:auto; vertical-align:top;">
+        <span style="margin-left:6px;">Erfolgreiche Logeinträge im Debug-Bereich ausgeben</span>
+    </div>
 </script>
 
 <script type="text/html" data-help-name="draeger-file-logger">
@@ -123,6 +130,22 @@
 
     <h3>Tägliche Logdatei</h3>
     <p>Bei aktivierter Tagesdatei wird das Datum vor der Dateiendung ergänzt. Aus <code>application.log</code> wird beispielsweise <code>application-2026-06-18.log</code>.</p>
+
+    <h3>Debug-Ausgabe</h3>
+    <p>
+        Ist die Option aktiviert, gibt die Node nach einem erfolgreichen
+        Schreibvorgang eine Meldung mit <code>logLine</code> und
+        <code>logFile</code> im Debug-Bereich aus.
+    </p>
+    <p>
+        Die Einstellung kann pro Nachricht über
+        <code>msg.loggerDebug</code> überschrieben werden.
+    </p>
+    <pre>msg.loggerDebug = true;</pre>
+    <p>
+        <code>true</code> aktiviert und <code>false</code> deaktiviert
+        die Debug-Ausgabe für die jeweilige Nachricht.
+    </p>
 
     <h3>Ausgabe</h3>
     <ul>
